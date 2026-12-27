@@ -1,0 +1,4 @@
+hardware_profile: GPU_12GB
+providers: {}
+jobs:
+  max_retries: 3

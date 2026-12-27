@@ -1,0 +1,4 @@
+hardware_profile: STANDARD
+providers: {}
+jobs:
+  max_retries: 3

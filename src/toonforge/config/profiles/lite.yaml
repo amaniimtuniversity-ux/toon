@@ -1,0 +1,5 @@
+hardware_profile: LITE
+providers: {}
+jobs:
+  max_retries: 2
+  retry_base_seconds: 0.5

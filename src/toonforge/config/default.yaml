@@ -1,0 +1,15 @@
+schema_version: 1
+workspace: null
+hardware_profile: null
+providers: {}
+jobs:
+  default_time_budget_seconds: null
+  max_retries: 3
+  retry_base_seconds: 0.25
+  retry_max_seconds: 30.0
+licensing:
+  mode: personal
+logging:
+  level: INFO
+  json: false
+internet_check: true

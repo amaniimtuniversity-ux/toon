@@ -1,0 +1,4 @@
+hardware_profile: MULTI_GPU
+providers: {}
+jobs:
+  max_retries: 3
