@@ -38,6 +38,26 @@ def test_colab_and_kaggle_hardware_detection(monkeypatch) -> None:
     assert kaggle.profile == HardwareProfileName.MULTI_GPU
 
 
+def test_explicit_hosted_environment_precedes_colab_mount(monkeypatch) -> None:
+    class ContentPath:
+        def __init__(self, value: str) -> None:
+            self.value = value
+
+        def exists(self) -> bool:
+            return self.value == "/content"
+
+    monkeypatch.setattr(hardware_module, "Path", ContentPath)
+    cases = [
+        ({"KAGGLE_KERNEL_RUN_TYPE": "interactive"}, "kaggle"),
+        ({"AWS_EXECUTION_ENV": "AWS_Lambda"}, "aws"),
+        ({"AZURE_FUNCTIONS_ENVIRONMENT": "production"}, "azure"),
+        ({"K_SERVICE": "toonforge"}, "gcp"),
+    ]
+    for environ, expected in cases:
+        assert hardware_module._detect_environment(environ) == (expected, expected)
+    assert hardware_module._detect_environment({}) == ("colab", "colab")
+
+
 def test_other_cloud_and_offline_detection(monkeypatch) -> None:
     monkeypatch.setattr(hardware_module, "_torch_gpus", lambda: [])
     monkeypatch.setattr(hardware_module, "_nvidia_gpus", lambda: [])

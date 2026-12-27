@@ -115,9 +115,12 @@ def _detect_environment(environ: Mapping[str, str]) -> tuple[str, str]:
     explicit = environ.get("TOONFORGE_CLOUD") or environ.get("TOONFORGE_ENVIRONMENT")
     if explicit:
         return explicit.strip().lower(), explicit.strip().lower()
-    if "COLAB_RELEASE_TAG" in environ or "COLAB_GPU" in environ or Path("/content").exists():
+    # Explicit hosted variables must win over mount probes.  In particular,
+    # /content exists in Colab and must not misclassify injected Kaggle or
+    # other-cloud environments during tests or bootstrap.
+    if "COLAB_RELEASE_TAG" in environ or "COLAB_GPU" in environ:
         return "colab", "colab"
-    if "KAGGLE_KERNEL_RUN_TYPE" in environ or Path("/kaggle/working").exists():
+    if "KAGGLE_KERNEL_RUN_TYPE" in environ:
         return "kaggle", "kaggle"
     if "AWS_EXECUTION_ENV" in environ or "AWS_LAMBDA_FUNCTION_NAME" in environ:
         return "aws", "aws"
@@ -125,6 +128,12 @@ def _detect_environment(environ: Mapping[str, str]) -> tuple[str, str]:
         return "azure", "azure"
     if "K_SERVICE" in environ or "FUNCTION_TARGET" in environ or "GAE_ENV" in environ:
         return "gcp", "gcp"
+    # Filesystem probes are fallbacks for the actual runtime, not overrides
+    # for an explicitly supplied environment mapping.
+    if Path("/kaggle/working").exists():
+        return "kaggle", "kaggle"
+    if Path("/content").exists():
+        return "colab", "colab"
     return "local", "local"
 
 
